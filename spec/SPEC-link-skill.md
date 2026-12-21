@@ -69,5 +69,4 @@ skills/
 
 ## Open Questions
 
-1. **Default Base URL**: What default `--base-url` should the skill use when `PLAN_DIAGRAM_VIEWER_URL` is not set? (e.g., `http://localhost:4173` for local `vite preview`, a hosted domain you already have, or `https://mermaid.live/edit` as fallback?)
-2. **Skill Installation**: Once built in `skills/plan-diagram-link/`, would you also like me to symlink/install it into `~/.agents/skills/plan-diagram-link` so Pi / Antigravity discovers it globally across all projects?
+None — approved with default base URL `https://the-sumeet.github.io/plan-diagram-viewer/` and global symlink at `~/.agents/skills/plan-diagram-link`.

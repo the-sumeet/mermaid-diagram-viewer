@@ -1,36 +1,21 @@
-# Tasks: viewer-app (V1)
+# Tasks: link-skill (V1)
 
-- [x] Task: Install `mermaid`, `lucide-svelte`, and initialize `shadcn-svelte` UI components
-  - Acceptance: `mermaid` and `@lucide/svelte` installed; `shadcn-svelte` initialized with Tailwind v4 and core UI components (`button`, `dialog`, `dropdown-menu`, `tabs`, `select`, `switch`, `input`, `label`, `badge`, `separator`, `sheet`) generated cleanly
-  - Verify: `npm run check`
-  - Files: `package.json`, `components.json`, `src/routes/layout.css`, `src/lib/components/ui/**`
+- [x] Task: Write unit tests for `generate-link.mjs` (TDD RED)
+  - Acceptance: Tests cover `pako`/`base64` round-trip with `decodeState`, `--theme`, `--base-url`, `--markdown`, `--title`, and validation errors
+  - Verify: `npm run test` (fails before `generate-link.mjs` exists)
+  - Files: `skills/plan-diagram-link/scripts/generate-link.test.ts`
 
-- [x] Task: Implement & unit-test `themes` and `templates` modules
-  - Acceptance: Preset themes (`default`, `dark`, `forest`, `neutral`, `base`), `themeVariables` merge/parse helpers, and 6 architecture/plan starter templates with unit tests passing
+- [x] Task: Implement `generate-link.mjs` (TDD GREEN)
+  - Acceptance: All unit tests pass, CLI works via stdin / `--code` / `--file`, exits non-zero on empty/invalid input
   - Verify: `npm run test`
-  - Files: `src/lib/mermaid/themes.ts`, `src/lib/mermaid/themes.test.ts`, `src/lib/mermaid/templates.ts`
+  - Files: `skills/plan-diagram-link/scripts/generate-link.mjs`
 
-- [x] Task: Implement & unit-test `export` and `history` modules
-  - Acceptance: Pure SVG dimension parsing, filename sanitization, rasterization/clipboard/download helpers, and immutable `localStorage` history store with unit tests passing
-  - Verify: `npm run test`
-  - Files: `src/lib/export/export.ts`, `src/lib/export/export.test.ts`, `src/lib/history/store.ts`, `src/lib/history/store.test.ts`
+- [x] Task: Write `skills/plan-diagram-link/SKILL.md`
+  - Acceptance: Valid frontmatter, clear instructions, accurate CLI examples pointing to `https://the-sumeet.github.io/plan-diagram-viewer/`
+  - Verify: `npm run lint`
+  - Files: `skills/plan-diagram-link/SKILL.md`
 
-- [x] Task: Implement browser-safe Mermaid renderer wrapper
-  - Acceptance: Dynamic client-only `mermaid` import, safe `renderDiagram(code, configJson)` returning `{ ok: true, svg } | { ok: false, error }` without throwing
-  - Verify: `npm run check`
-  - Files: `src/lib/mermaid/render.ts`
-
-- [x] Task: Build `Toolbar`, `EditorPane`, and `CanvasPane` components
-  - Acceptance: Split-pane editor (Code/Config tabs, auto-sync, line numbers, error banner) and interactive pan/zoom/fullscreen canvas using `shadcn-svelte` primitives
-  - Verify: `npm run check`
-  - Files: `src/lib/components/Toolbar.svelte`, `src/lib/components/EditorPane.svelte`, `src/lib/components/CanvasPane.svelte`
-
-- [x] Task: Build `ThemeModal`, `ExportModal`, and `HistoryDrawer` components
-  - Acceptance: Visual `themeVariables` customization, SVG/PNG/WebP export (`1x`–`4x`, background options, clipboard actions), and `localStorage` history drawer
-  - Verify: `npm run check`
-  - Files: `src/lib/components/ThemeModal.svelte`, `src/lib/components/ExportModal.svelte`, `src/lib/components/HistoryDrawer.svelte`
-
-- [x] Task: Wire workspace in `+page.svelte` and verify full build & browser behavior
-  - Acceptance: URL hash load/sync, resizable split view, presentation mode, keyboard shortcuts, `npm run test`, `npm run check`, `npm run lint`, and `npm run build` all pass
-  - Verify: `npm run test && npm run check && npm run lint && npm run build`
-  - Files: `src/routes/+layout.ts`, `src/routes/+layout.svelte`, `src/routes/+page.svelte`
+- [x] Task: Symlink global skill, run full checks, and push to `main`
+  - Acceptance: `~/.agents/skills/plan-diagram-link` points to repo skill, CLI works via symlink, `test`/`check`/`lint` pass, pushed to GitHub
+  - Verify: `npm run format && npm run test && npm run check && npm run lint`
+  - Files: `~/.agents/skills/plan-diagram-link`
