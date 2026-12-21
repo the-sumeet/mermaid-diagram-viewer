@@ -4,7 +4,6 @@
 	import EditorPane from '#lib/components/EditorPane.svelte';
 	import ExportModal from '#lib/components/ExportModal.svelte';
 	import HistoryDrawer from '#lib/components/HistoryDrawer.svelte';
-	import ThemeModal from '#lib/components/ThemeModal.svelte';
 	import Toolbar from '#lib/components/Toolbar.svelte';
 	import { copyText } from '#lib/export/export.js';
 	import {
@@ -18,15 +17,6 @@
 	} from '#lib/history/store.js';
 	import { renderMermaidDiagram } from '#lib/mermaid/render.js';
 	import type { DiagramTemplate } from '#lib/mermaid/templates.js';
-	import {
-		parseMermaidConfig,
-		updateThemePreset,
-		updateThemeVariables,
-		type MermaidThemeId,
-		type MermaidThemeVariables
-	} from '#lib/mermaid/themes.js';
-	import { applyAppTheme, loadAppThemePrefs, saveAppThemePrefs } from '#lib/theme/app-theme.js';
-	import type { AppThemeId } from '#lib/theme/tweakcn-presets.js';
 	import {
 		buildDiagramUrl,
 		decodeState,
@@ -47,10 +37,7 @@
 
 	let isViewerOnly = $state(false);
 	let isDarkUi = $state(false);
-	let appThemeId = $state<AppThemeId>('default');
-	let canvasBackground = $state<string | null>(null);
 
-	let isThemeModalOpen = $state(false);
 	let isExportModalOpen = $state(false);
 	let isHistoryOpen = $state(false);
 	let historyEntries = $state<HistoryEntry[]>([]);
@@ -59,11 +46,6 @@
 	let isResizingSplit = $state(false);
 
 	const diagramTitle = $derived(deriveDiagramTitle(code));
-
-	const activeTheme = $derived.by<MermaidThemeId>(() => {
-		const parsed = parseMermaidConfig(configJson);
-		return parsed.ok && parsed.config.theme ? parsed.config.theme : 'default';
-	});
 
 	const currentState = $derived<DiagramState>({
 		code,
@@ -79,9 +61,9 @@
 		return buildDiagramUrl(base, currentState);
 	});
 
-	async function runRender(targetCode = code, targetConfig = configJson) {
+	async function runRender(targetCode = code, targetConfig = configJson, dark = isDarkUi) {
 		isRendering = true;
-		const result = await renderMermaidDiagram(targetCode, targetConfig);
+		const result = await renderMermaidDiagram(targetCode, targetConfig, dark);
 		isRendering = false;
 		if (result.ok) {
 			svgMarkup = result.svg;
@@ -126,15 +108,14 @@
 	}
 
 	onMount(() => {
-		const themePrefs = loadAppThemePrefs();
-		appThemeId = themePrefs.themeId;
-		isDarkUi = themePrefs.isDark;
-		applyAppTheme(appThemeId, isDarkUi);
+		const savedDark = window.localStorage.getItem('plan-diagram-viewer:dark-ui') === 'true';
+		isDarkUi = savedDark;
+		document.documentElement.classList.toggle('dark', savedDark);
 
 		historyEntries = loadHistory();
 		loadFromHash(window.location.hash);
 		isInitialized = true;
-		void runRender();
+		void runRender(code, configJson, savedDark);
 
 		const onHashChange = () => {
 			loadFromHash(window.location.hash);
@@ -144,12 +125,7 @@
 			if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'f') {
 				event.preventDefault();
 				isViewerOnly = !isViewerOnly;
-			} else if (
-				event.key === 'Escape' &&
-				isViewerOnly &&
-				!isThemeModalOpen &&
-				!isExportModalOpen
-			) {
+			} else if (event.key === 'Escape' && isViewerOnly && !isExportModalOpen) {
 				isViewerOnly = false;
 			}
 		};
@@ -165,49 +141,33 @@
 	$effect(() => {
 		if (!isInitialized) return;
 		const snapshot = currentState;
+		const dark = isDarkUi;
 		syncUrlHash(snapshot);
 
 		if (!autoSync) return;
 		const timer = setTimeout(() => {
-			void runRender(snapshot.code, snapshot.mermaid);
+			void runRender(snapshot.code, snapshot.mermaid, dark);
 		}, 220);
 		return () => clearTimeout(timer);
 	});
 
 	function handleToggleDarkUi() {
 		isDarkUi = !isDarkUi;
-		applyAppTheme(appThemeId, isDarkUi);
-		saveAppThemePrefs(appThemeId, isDarkUi);
-	}
-
-	function handleSelectAppTheme(nextThemeId: AppThemeId) {
-		appThemeId = nextThemeId;
-		applyAppTheme(appThemeId, isDarkUi);
-		saveAppThemePrefs(appThemeId, isDarkUi);
+		document.documentElement.classList.toggle('dark', isDarkUi);
+		window.localStorage.setItem('plan-diagram-viewer:dark-ui', String(isDarkUi));
+		void runRender(code, configJson, isDarkUi);
 	}
 
 	function handleSelectTemplate(template: DiagramTemplate) {
 		code = template.code;
 		editorMode = 'code';
-		void runRender(template.code, configJson);
-	}
-
-	function handleSelectTheme(theme: MermaidThemeId) {
-		const nextConfig = updateThemePreset(configJson, theme);
-		configJson = nextConfig;
-		void runRender(code, nextConfig);
-	}
-
-	function handleApplyVariables(variables: Partial<MermaidThemeVariables>) {
-		const nextConfig = updateThemeVariables(configJson, variables);
-		configJson = nextConfig;
-		void runRender(code, nextConfig);
+		void runRender(template.code, configJson, isDarkUi);
 	}
 
 	function handleSelectHistoryEntry(entry: HistoryEntry) {
 		code = entry.code;
 		configJson = entry.mermaid;
-		void runRender(entry.code, entry.mermaid);
+		void runRender(entry.code, entry.mermaid, isDarkUi);
 	}
 
 	function handleTogglePin(id: string) {
@@ -242,14 +202,11 @@
 	{#if !isViewerOnly}
 		<Toolbar
 			{diagramTitle}
-			{activeTheme}
 			{isViewerOnly}
 			{isDarkUi}
 			onToggleViewerOnly={() => (isViewerOnly = !isViewerOnly)}
 			onToggleDarkUi={handleToggleDarkUi}
 			onSelectTemplate={handleSelectTemplate}
-			onSelectTheme={handleSelectTheme}
-			onOpenThemeModal={() => (isThemeModalOpen = true)}
 			onOpenExportModal={() => (isExportModalOpen = true)}
 			onOpenHistory={() => (isHistoryOpen = true)}
 			onCopyShareUrl={() => copyText(shareUrl)}
@@ -304,30 +261,12 @@
 			<CanvasPane
 				{svgMarkup}
 				{isViewerOnly}
-				{canvasBackground}
+				canvasBackground={null}
 				onExitViewerOnly={() => (isViewerOnly = false)}
 			/>
 		</div>
 	</main>
 </div>
-
-<ThemeModal
-	open={isThemeModalOpen}
-	{appThemeId}
-	{isDarkUi}
-	{configJson}
-	{canvasBackground}
-	onOpenChange={(open: boolean) => {
-		isThemeModalOpen = open;
-	}}
-	onSelectAppTheme={handleSelectAppTheme}
-	onToggleDarkUi={handleToggleDarkUi}
-	onSelectTheme={handleSelectTheme}
-	onApplyVariables={handleApplyVariables}
-	onCanvasBackgroundChange={(bg: string | null) => {
-		canvasBackground = bg;
-	}}
-/>
 
 <ExportModal
 	open={isExportModalOpen}

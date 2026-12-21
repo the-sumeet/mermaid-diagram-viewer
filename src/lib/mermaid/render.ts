@@ -1,4 +1,4 @@
-import { parseMermaidConfig } from './themes';
+import { resolveMermaidConfig } from './themes';
 
 export type RenderResult = { ok: true; svg: string } | { ok: false; error: string };
 
@@ -6,7 +6,8 @@ let renderCounter = 0;
 
 export async function renderMermaidDiagram(
 	code: string,
-	configJson: string
+	configJson: string,
+	isDarkUi = false
 ): Promise<RenderResult> {
 	if (typeof window === 'undefined') {
 		return { ok: false, error: 'Mermaid rendering is only available in the browser' };
@@ -17,9 +18,9 @@ export async function renderMermaidDiagram(
 		return { ok: false, error: 'Diagram code is empty' };
 	}
 
-	const parsedConfig = parseMermaidConfig(configJson);
-	if (!parsedConfig.ok) {
-		return { ok: false, error: `Invalid Mermaid config JSON: ${parsedConfig.error}` };
+	const resolvedConfig = resolveMermaidConfig(configJson, isDarkUi);
+	if (!resolvedConfig.ok) {
+		return { ok: false, error: `Invalid Mermaid config JSON: ${resolvedConfig.error}` };
 	}
 
 	try {
@@ -27,7 +28,7 @@ export async function renderMermaidDiagram(
 		mermaid.initialize({
 			startOnLoad: false,
 			securityLevel: 'strict',
-			...parsedConfig.config
+			...resolvedConfig.config
 		});
 
 		const renderId = `plan-diagram-${++renderCounter}`;

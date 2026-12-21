@@ -1,11 +1,5 @@
 export type MermaidThemeId = 'default' | 'dark' | 'forest' | 'neutral' | 'base';
 
-export interface MermaidThemePreset {
-	id: MermaidThemeId;
-	label: string;
-	description: string;
-}
-
 export interface MermaidThemeVariables {
 	primaryColor?: string;
 	primaryTextColor?: string;
@@ -15,7 +9,13 @@ export interface MermaidThemeVariables {
 	lineColor?: string;
 	background?: string;
 	mainBkg?: string;
+	nodeBorder?: string;
+	clusterBkg?: string;
+	clusterBorder?: string;
+	edgeLabelBackground?: string;
+	textColor?: string;
 	fontFamily?: string;
+	[key: string]: string | undefined;
 }
 
 export interface MermaidConfigObject {
@@ -27,30 +27,83 @@ export interface MermaidConfigObject {
 export type ParseConfigResult =
 	{ ok: true; config: MermaidConfigObject } | { ok: false; error: string };
 
-export const MERMAID_THEMES: readonly MermaidThemePreset[] = [
-	{ id: 'default', label: 'Default', description: 'Balanced classic Mermaid palette' },
-	{ id: 'dark', label: 'Dark', description: 'High-contrast dark surface palette' },
-	{ id: 'forest', label: 'Forest', description: 'Natural green & earth tones' },
-	{ id: 'neutral', label: 'Neutral', description: 'Clean monochrome for docs & print' },
-	{ id: 'base', label: 'Custom (Base)', description: 'Full control via themeVariables' }
-] as const;
-
-export const DEFAULT_THEME_VARIABLES: Required<MermaidThemeVariables> = {
-	primaryColor: '#eef2ff',
-	primaryTextColor: '#1e1b4b',
-	primaryBorderColor: '#6366f1',
-	secondaryColor: '#f8fafc',
-	tertiaryColor: '#f1f5f9',
-	lineColor: '#475569',
+const DASHBOARD_LIGHT_VARIABLES: MermaidThemeVariables = {
 	background: '#ffffff',
-	mainBkg: '#eef2ff',
-	fontFamily: 'Inter, system-ui, sans-serif'
+	mainBkg: '#f5f5f5',
+	primaryColor: '#f5f5f5',
+	primaryTextColor: '#0a0a0a',
+	primaryBorderColor: '#d4d4d4',
+	secondaryColor: '#fafafa',
+	tertiaryColor: '#f5f5f5',
+	lineColor: '#737373',
+	textColor: '#0a0a0a',
+	nodeBorder: '#d4d4d4',
+	clusterBkg: '#fafafa',
+	clusterBorder: '#e5e5e5',
+	edgeLabelBackground: '#ffffff',
+	fontFamily: 'ui-sans-serif, system-ui, sans-serif'
 };
+
+const DASHBOARD_DARK_VARIABLES: MermaidThemeVariables = {
+	background: '#0a0a0a',
+	mainBkg: '#262626',
+	primaryColor: '#262626',
+	primaryTextColor: '#fafafa',
+	primaryBorderColor: '#404040',
+	secondaryColor: '#171717',
+	tertiaryColor: '#262626',
+	lineColor: '#a3a3a3',
+	textColor: '#fafafa',
+	nodeBorder: '#404040',
+	clusterBkg: '#171717',
+	clusterBorder: '#2e2e2e',
+	edgeLabelBackground: '#171717',
+	fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+};
+
+/** Build a Mermaid config derived from the tweakcn dashboard light/dark theme. */
+export function getDashboardMermaidConfig(isDarkUi: boolean): MermaidConfigObject {
+	return {
+		theme: 'base',
+		themeVariables: isDarkUi ? { ...DASHBOARD_DARK_VARIABLES } : { ...DASHBOARD_LIGHT_VARIABLES }
+	};
+}
+
+/** Merge user JSON config (if customized) on top of the tweakcn dashboard theme. */
+export function resolveMermaidConfig(configJson: string, isDarkUi: boolean): ParseConfigResult {
+	const base = getDashboardMermaidConfig(isDarkUi);
+	const parsed = parseMermaidConfig(configJson);
+	if (!parsed.ok) {
+		return parsed;
+	}
+
+	const userConfig = parsed.config;
+	const isDefaultStub =
+		userConfig.theme === 'default' &&
+		!userConfig.themeVariables &&
+		Object.keys(userConfig).length <= 1;
+
+	if (isDefaultStub) {
+		return { ok: true, config: base };
+	}
+
+	return {
+		ok: true,
+		config: {
+			...base,
+			...userConfig,
+			themeVariables: {
+				...(base.themeVariables ?? {}),
+				...(userConfig.themeVariables ?? {})
+			}
+		}
+	};
+}
 
 export function parseMermaidConfig(configJson: string): ParseConfigResult {
 	const trimmed = configJson.trim();
 	if (!trimmed) {
-		return { ok: true, config: { theme: 'default' } };
+		return { ok: true, config: {} };
 	}
 	try {
 		const parsed: unknown = JSON.parse(trimmed);
@@ -62,34 +115,4 @@ export function parseMermaidConfig(configJson: string): ParseConfigResult {
 		const message = err instanceof Error ? err.message : 'Invalid JSON';
 		return { ok: false, error: message };
 	}
-}
-
-export function serializeMermaidConfig(config: MermaidConfigObject): string {
-	return JSON.stringify(config, null, 2);
-}
-
-export function updateThemePreset(configJson: string, theme: MermaidThemeId): string {
-	const parsed = parseMermaidConfig(configJson);
-	const baseConfig: MermaidConfigObject = parsed.ok ? { ...parsed.config } : {};
-	return serializeMermaidConfig({
-		...baseConfig,
-		theme
-	});
-}
-
-export function updateThemeVariables(
-	configJson: string,
-	variables: Partial<MermaidThemeVariables>
-): string {
-	const parsed = parseMermaidConfig(configJson);
-	const baseConfig: MermaidConfigObject = parsed.ok ? { ...parsed.config } : {};
-	const nextVariables: MermaidThemeVariables = {
-		...(baseConfig.themeVariables ?? {}),
-		...variables
-	};
-	return serializeMermaidConfig({
-		...baseConfig,
-		theme: 'base',
-		themeVariables: nextVariables
-	});
 }

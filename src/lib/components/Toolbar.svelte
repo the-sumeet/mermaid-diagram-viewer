@@ -7,7 +7,6 @@
 		LayoutTemplate,
 		Link2,
 		Moon,
-		Palette,
 		PanelLeft,
 		Sun
 	} from '@lucide/svelte';
@@ -16,18 +15,14 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { DIAGRAM_TEMPLATES, type DiagramTemplate } from '#lib/mermaid/templates.js';
-	import { MERMAID_THEMES, type MermaidThemeId } from '#lib/mermaid/themes.js';
 
 	interface Props {
 		diagramTitle: string;
-		activeTheme: MermaidThemeId;
 		isViewerOnly: boolean;
 		isDarkUi: boolean;
 		onToggleViewerOnly: () => void;
 		onToggleDarkUi: () => void;
 		onSelectTemplate: (template: DiagramTemplate) => void;
-		onSelectTheme: (theme: MermaidThemeId) => void;
-		onOpenThemeModal: () => void;
 		onOpenExportModal: () => void;
 		onOpenHistory: () => void;
 		onCopyShareUrl: () => Promise<void>;
@@ -35,14 +30,11 @@
 
 	let {
 		diagramTitle,
-		activeTheme,
 		isViewerOnly,
 		isDarkUi,
 		onToggleViewerOnly,
 		onToggleDarkUi,
 		onSelectTemplate,
-		onSelectTheme,
-		onOpenThemeModal,
 		onOpenExportModal,
 		onOpenHistory,
 		onCopyShareUrl
@@ -103,33 +95,6 @@
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger>
-				{#snippet child({ props })}
-					<Button {...props} variant="ghost" size="sm" class="gap-1.5">
-						<Palette class="size-4" />
-						<span class="hidden capitalize md:inline">{activeTheme}</span>
-					</Button>
-				{/snippet}
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-56">
-				<DropdownMenu.Label>Mermaid Theme</DropdownMenu.Label>
-				<DropdownMenu.Separator />
-				{#each MERMAID_THEMES as theme (theme.id)}
-					<DropdownMenu.Item onclick={() => onSelectTheme(theme.id)}>
-						<div class="flex w-full items-center justify-between">
-							<span>{theme.label}</span>
-							{#if activeTheme === theme.id}
-								<Check class="size-4 text-primary" />
-							{/if}
-						</div>
-					</DropdownMenu.Item>
-				{/each}
-				<DropdownMenu.Separator />
-				<DropdownMenu.Item onclick={onOpenThemeModal}>Customize colors & fonts…</DropdownMenu.Item>
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
-
 		<Button
 			variant="ghost"
 			size="sm"
@@ -179,7 +144,7 @@
 			size="icon"
 			class="size-8"
 			onclick={onToggleDarkUi}
-			title={isDarkUi ? 'Switch to light UI' : 'Switch to dark UI'}
+			title={isDarkUi ? 'Switch to light mode' : 'Switch to dark mode'}
 		>
 			{#if isDarkUi}
 				<Sun class="size-4" />

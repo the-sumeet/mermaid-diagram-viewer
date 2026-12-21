@@ -1,67 +1,44 @@
 import { describe, expect, test } from 'vitest';
-import {
-	MERMAID_THEMES,
-	parseMermaidConfig,
-	serializeMermaidConfig,
-	updateThemePreset,
-	updateThemeVariables
-} from './themes';
+import { getDashboardMermaidConfig, parseMermaidConfig, resolveMermaidConfig } from './themes';
 
-describe('mermaid themes', () => {
-	test('exposes all five Mermaid built-in themes', () => {
-		expect(MERMAID_THEMES.map((t) => t.id)).toEqual([
-			'default',
-			'dark',
-			'forest',
-			'neutral',
-			'base'
-		]);
+describe('mermaid dashboard themes', () => {
+	test('getDashboardMermaidConfig returns light and dark base themeVariables', () => {
+		const light = getDashboardMermaidConfig(false);
+		const dark = getDashboardMermaidConfig(true);
+
+		expect(light.theme).toBe('base');
+		expect(light.themeVariables?.background).toBe('#ffffff');
+		expect(light.themeVariables?.primaryTextColor).toBe('#0a0a0a');
+
+		expect(dark.theme).toBe('base');
+		expect(dark.themeVariables?.background).toBe('#0a0a0a');
+		expect(dark.themeVariables?.primaryTextColor).toBe('#fafafa');
 	});
 
-	test('parseMermaidConfig parses valid JSON and falls back cleanly on invalid JSON', () => {
-		expect(
-			parseMermaidConfig('{"theme":"forest","themeVariables":{"primaryColor":"#10b981"}}')
-		).toEqual({
-			ok: true,
-			config: {
-				theme: 'forest',
-				themeVariables: { primaryColor: '#10b981' }
-			}
-		});
+	test('resolveMermaidConfig applies dashboard theme for default stub config', () => {
+		const resolved = resolveMermaidConfig('{"theme":"default"}', true);
+		expect(resolved.ok).toBe(true);
+		if (resolved.ok) {
+			expect(resolved.config.theme).toBe('base');
+			expect(resolved.config.themeVariables?.mainBkg).toBe('#262626');
+		}
+	});
 
+	test('resolveMermaidConfig preserves explicit user overrides in Config JSON', () => {
+		const resolved = resolveMermaidConfig(
+			'{"theme":"forest","themeVariables":{"primaryColor":"#10b981"}}',
+			false
+		);
+		expect(resolved.ok).toBe(true);
+		if (resolved.ok) {
+			expect(resolved.config.theme).toBe('forest');
+			expect(resolved.config.themeVariables?.primaryColor).toBe('#10b981');
+			expect(resolved.config.themeVariables?.background).toBe('#ffffff');
+		}
+	});
+
+	test('parseMermaidConfig rejects invalid JSON cleanly', () => {
 		const bad = parseMermaidConfig('{broken');
 		expect(bad.ok).toBe(false);
-	});
-
-	test('updateThemePreset returns updated JSON without mutating parsed config', () => {
-		const initial = '{"theme":"default","themeVariables":{"primaryColor":"#2563eb"}}';
-		const updated = updateThemePreset(initial, 'dark');
-		const parsed = JSON.parse(updated) as Record<string, unknown>;
-
-		expect(parsed.theme).toBe('dark');
-		expect(parsed.themeVariables).toEqual({ primaryColor: '#2563eb' });
-	});
-
-	test('updateThemeVariables merges variables and sets theme to base when needed', () => {
-		const initial = '{"theme":"default"}';
-		const updated = updateThemeVariables(initial, {
-			primaryColor: '#0f172a',
-			lineColor: '#64748b'
-		});
-		const parsed = JSON.parse(updated) as {
-			theme: string;
-			themeVariables: Record<string, string>;
-		};
-
-		expect(parsed.theme).toBe('base');
-		expect(parsed.themeVariables).toEqual({
-			primaryColor: '#0f172a',
-			lineColor: '#64748b'
-		});
-	});
-
-	test('serializeMermaidConfig formats readable JSON', () => {
-		const json = serializeMermaidConfig({ theme: 'neutral' });
-		expect(json).toContain('"theme": "neutral"');
 	});
 });
