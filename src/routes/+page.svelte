@@ -25,6 +25,8 @@
 		type MermaidThemeId,
 		type MermaidThemeVariables
 	} from '#lib/mermaid/themes.js';
+	import { applyAppTheme, loadAppThemePrefs, saveAppThemePrefs } from '#lib/theme/app-theme.js';
+	import type { AppThemeId } from '#lib/theme/tweakcn-presets.js';
 	import {
 		buildDiagramUrl,
 		decodeState,
@@ -45,6 +47,7 @@
 
 	let isViewerOnly = $state(false);
 	let isDarkUi = $state(false);
+	let appThemeId = $state<AppThemeId>('default');
 	let canvasBackground = $state<string | null>(null);
 
 	let isThemeModalOpen = $state(false);
@@ -123,9 +126,10 @@
 	}
 
 	onMount(() => {
-		const savedDark = window.localStorage.getItem('plan-diagram-viewer:dark-ui') === 'true';
-		isDarkUi = savedDark;
-		document.documentElement.classList.toggle('dark', savedDark);
+		const themePrefs = loadAppThemePrefs();
+		appThemeId = themePrefs.themeId;
+		isDarkUi = themePrefs.isDark;
+		applyAppTheme(appThemeId, isDarkUi);
 
 		historyEntries = loadHistory();
 		loadFromHash(window.location.hash);
@@ -172,8 +176,14 @@
 
 	function handleToggleDarkUi() {
 		isDarkUi = !isDarkUi;
-		document.documentElement.classList.toggle('dark', isDarkUi);
-		window.localStorage.setItem('plan-diagram-viewer:dark-ui', String(isDarkUi));
+		applyAppTheme(appThemeId, isDarkUi);
+		saveAppThemePrefs(appThemeId, isDarkUi);
+	}
+
+	function handleSelectAppTheme(nextThemeId: AppThemeId) {
+		appThemeId = nextThemeId;
+		applyAppTheme(appThemeId, isDarkUi);
+		saveAppThemePrefs(appThemeId, isDarkUi);
 	}
 
 	function handleSelectTemplate(template: DiagramTemplate) {
@@ -303,11 +313,15 @@
 
 <ThemeModal
 	open={isThemeModalOpen}
+	{appThemeId}
+	{isDarkUi}
 	{configJson}
 	{canvasBackground}
 	onOpenChange={(open: boolean) => {
 		isThemeModalOpen = open;
 	}}
+	onSelectAppTheme={handleSelectAppTheme}
+	onToggleDarkUi={handleToggleDarkUi}
 	onSelectTheme={handleSelectTheme}
 	onApplyVariables={handleApplyVariables}
 	onCanvasBackgroundChange={(bg: string | null) => {
