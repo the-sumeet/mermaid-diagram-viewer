@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { deflate } from 'pako';
+import { deflateSync } from 'node:zlib';
 
 export const DEFAULT_BASE_URL =
 	process.env.PLAN_DIAGRAM_VIEWER_URL || 'https://the-sumeet.github.io/plan-diagram-viewer/';
@@ -53,7 +53,7 @@ export function encodeDiagramHash({ code, theme = 'default', format = 'pako' }) 
 	if (format === 'base64') {
 		return `#base64:${Buffer.from(utf8Bytes).toString('base64')}`;
 	}
-	const deflated = deflate(utf8Bytes, { level: 9 });
+	const deflated = deflateSync(utf8Bytes, { level: 9 });
 	return `#pako:${toBase64Url(deflated)}`;
 }
 

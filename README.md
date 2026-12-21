@@ -1,54 +1,101 @@
-# sv
+# Plan Diagram Viewer
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A free, 100% client-side static Mermaid diagram editor, viewer, and exporter — built as an open-source alternative to Mermaid Live, paired with an agent skill (`plan-diagram-link`) that turns architecture plans into clickable diagram links.
 
-## Creating a project
+**Live App:** [https://the-sumeet.github.io/plan-diagram-viewer/](https://the-sumeet.github.io/plan-diagram-viewer/)
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Features
 
-```sh
-# create a new project
-npx sv create my-app
-```
+- **Mermaid Live URL Compatibility**: Opens `#pako:...` and `#base64:...` state hashes seamlessly. You can even swap `mermaid.live` for `the-sumeet.github.io/plan-diagram-viewer` on `/edit#pako:...` or `/view#pako:...` links.
+- **Split Editor & Presentation Mode**: Live auto-sync Mermaid Code + Config JSON editor on the left, interactive pan/zoom/fit/fullscreen canvas on the right, and a distraction-free Viewer/Presentation toggle (`Cmd/Ctrl + Shift + F`, `Esc` to exit).
+- **Unified Light & Dark Theme**: Styled with the `tweakcn` Dashboard theme in both Light and Dark modes; Mermaid diagrams automatically adapt to match, while respecting custom colors written directly in Mermaid syntax (`%%{init: ...}%%`) or `Config JSON`.
+- **High-Res Exports (No Paywall)**: Download **SVG**, **PNG**, or **WebP** at `1x`–`4x` resolution with transparent, white, dark, or custom backgrounds, or copy SVG, PNG, shareable URLs, and Markdown links in one click.
+- **Local History & Starter Templates**: Built-in architecture/plan templates (System Architecture, Auth Sequence, CI/CD Rollout, C4 Container, ER Model, State Machine) plus pinned/recent diagrams stored in `localStorage`.
 
-To recreate this project with the same configuration:
+---
 
-```sh
-# recreate this project
-npx sv@1.11.0 create --template minimal --types ts --add tailwindcss="plugins:none" prettier eslint --install npm plan-diagram-viewer
-```
+## Companion Skill: `plan-diagram-link`
 
-## Adding features
+The `plan-diagram-link` skill teaches AI coding agents (Pi, Antigravity, Claude Code, Codex, Cursor, etc.) to generate clickable `plan-diagram-viewer` links when explaining plans, architectures, and flows.
 
-Add features to your project with `sv add`:
+Its helper script (`skills/plan-diagram-link/scripts/generate-link.mjs`) uses only built-in Node.js modules (`node:zlib`, `node:fs`, `node:url`) — **no `npm install` is required** to run the skill.
 
-```sh
-npx sv add
-```
+### Installing the Skill
 
-For example, to add Tailwind CSS:
+#### Option 1: Using `skills` CLI (Recommended)
 
 ```sh
-npx sv add tailwindcss
+npx skills add the-sumeet/plan-diagram-viewer
 ```
 
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+#### Option 2: Manual Clone & Symlink
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+git clone https://github.com/the-sumeet/plan-diagram-viewer.git
+mkdir -p ~/.agents/skills
+ln -sfn "$(pwd)/plan-diagram-viewer/skills/plan-diagram-link" ~/.agents/skills/plan-diagram-link
 ```
 
-## Building
+_(For tools that read `~/.claude/skills/`, symlink to `~/.claude/skills/plan-diagram-link` as well.)_
 
-To create a production version of your app:
+### Using the Skill with an Agent
+
+Once installed, your agent automatically discovers `plan-diagram-link` when asked to design or explain architectures, or you can reference it explicitly:
+
+- _"Draw the architecture and request flow for this plan and give me diagram links."_
+- _"Use `plan-diagram-link` to create links for the state machine and database schema."_
+
+### Using the Link Generator CLI Directly
+
+Pass Mermaid syntax via `stdin`, `--code`, or `--file`:
 
 ```sh
-npm run build
+node ~/.agents/skills/plan-diagram-link/scripts/generate-link.mjs \
+  --markdown \
+  --title "System Architecture" <<'EOF'
+flowchart LR
+  Client([Client]) --> GW[API Gateway]
+  GW --> API[Core Service]
+  API --> DB[(PostgreSQL)]
+EOF
 ```
 
-You can preview the production build with `npm run preview`.
+#### CLI Options
+
+| Flag               | Description                                            | Default                                                                          |
+| ------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `--code <mermaid>` | Mermaid diagram syntax (or pipe via `stdin`)           | —                                                                                |
+| `--file <path>`    | Read Mermaid syntax from a file                        | —                                                                                |
+| `--markdown`, `-m` | Output `[View <title> Diagram](<url>)`                 | `false`                                                                          |
+| `--title <text>`   | Label used with `--markdown`                           | `Architecture`                                                                   |
+| `--base-url <url>` | Viewer base URL                                        | `PLAN_DIAGRAM_VIEWER_URL` or `https://the-sumeet.github.io/plan-diagram-viewer/` |
+| `--theme <name>`   | `default` \| `dark` \| `forest` \| `neutral` \| `base` | `default`                                                                        |
+| `--format <type>`  | `pako` \| `base64`                                     | `pako`                                                                           |
+| `--help`, `-h`     | Show help                                              | —                                                                                |
+
+#### Using Your Own Hosted Instance
+
+Set `PLAN_DIAGRAM_VIEWER_URL` in your shell profile so the skill generates links pointing to your own deployment:
+
+```sh
+export PLAN_DIAGRAM_VIEWER_URL="https://diagrams.example.com/"
+```
+
+---
+
+## Local Development & Self-Hosting
+
+```sh
+npm install
+npm run dev            # Start local dev server
+npm run test           # Run Vitest unit tests
+npm run check          # Typecheck Svelte & TypeScript
+npm run lint           # Prettier + ESLint
+npm run build          # Build static site into build/
+```
+
+For subpath hosting (such as GitHub Pages under `/plan-diagram-viewer`):
+
+```sh
+BASE_PATH=/plan-diagram-viewer npm run build
+```
