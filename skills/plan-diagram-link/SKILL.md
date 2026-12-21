@@ -1,24 +1,33 @@
 ---
 name: plan-diagram-link
-description: Generate clickable plan-diagram-viewer (and Mermaid Live-compatible) URLs from Mermaid architecture, sequence, flow, ER, or state diagrams. Use when presenting an architecture, implementation plan, or system flow to the user.
+description: Generate clickable plan-diagram-viewer (and Mermaid Live-compatible) URLs for Mermaid architecture, sequence, flow, ER, and state diagrams. Use whenever writing an implementation plan, designing system architecture, or explaining non-trivial multi-component flows, data models, or state transitions (skip for trivial single-file or typo changes).
 ---
 
 # Plan Diagram Link
 
-Generate shareable `#pako:` diagram URLs pointing to `https://the-sumeet.github.io/plan-diagram-viewer/` (or `PLAN_DIAGRAM_VIEWER_URL`) instead of pasting raw Mermaid blocks alone or relying on Mermaid Live's paywalled UI.
+Generate shareable `#pako:` diagram URLs pointing to `https://the-sumeet.github.io/plan-diagram-viewer/` (or `PLAN_DIAGRAM_VIEWER_URL`) so implementation plans and architectural explanations include interactive, clickable diagrams instead of text-only descriptions or raw Mermaid blocks alone.
 
-## When to Use
+## When to Use (and When to Skip)
 
-- Explaining a system architecture, service boundary, or component dependency graph in a plan or summary
-- Visualizing request/auth sequences, state machines, CI/CD rollout pipelines, or ER data models
-- Whenever multiple diagrams help clarify different aspects of a plan (e.g., high-level architecture + detailed request sequence)
+**Use when the plan needs visual explanation:**
+
+- Touches multiple modules, services, or boundaries (`flowchart`, `C4Container`)
+- Introduces or changes an API, auth, async job, or request/event flow (`sequenceDiagram`)
+- Modifies database schemas or entity relationships (`erDiagram`)
+- Defines a lifecycle or retry/approval state machine (`stateDiagram-v2`)
+
+**Skip when:**
+
+- The change is a trivial single-file edit, copy tweak, config bump, or obvious one-line fix.
 
 ## How to Generate a Link
 
-Run the bundled script (`scripts/generate-link.mjs` relative to this skill directory) and pass Mermaid syntax via stdin, `--code`, or `--file`:
+Run `scripts/generate-link.mjs` **relative to the directory containing this `SKILL.md`** (for example `~/.claude/skills/plan-diagram-link/scripts/generate-link.mjs` or `~/.agents/skills/plan-diagram-link/scripts/generate-link.mjs`). It uses only built-in Node.js modules — no `npm install` needed:
 
 ```sh
-node ~/.agents/skills/plan-diagram-link/scripts/generate-link.mjs \
+SKILL_DIR="$(dirname "$(readlink -f ~/.claude/skills/plan-diagram-link/SKILL.md 2>/dev/null || readlink -f ~/.agents/skills/plan-diagram-link/SKILL.md)")"
+
+node "$SKILL_DIR/scripts/generate-link.mjs" \
   --markdown \
   --title "System Architecture" \
   --theme default <<'EOF'
@@ -31,9 +40,9 @@ EOF
 
 ### Useful Flags
 
-- `--markdown`, `-m`: Outputs `[View <title> Diagram](<url>)` ready to paste into Markdown or terminal replies
+- `--markdown`, `-m`: Outputs `[View <title> Diagram](<url>)` ready to paste into Markdown plans or replies
 - `--title "<name>"`: Label used in the Markdown link (e.g., `"Auth Request Sequence"`)
-- `--theme <name>`: `default` (recommended for docs), `dark`, `forest`, `neutral`, or `base`
+- `--theme <name>`: `default` (recommended), `dark`, `forest`, `neutral`, or `base`
 - `--base-url <url>`: Override the viewer URL (defaults to `PLAN_DIAGRAM_VIEWER_URL` or `https://the-sumeet.github.io/plan-diagram-viewer/`)
 - `--file <path>`: Read Mermaid syntax from an existing `.mmd` file
 

@@ -38,11 +38,19 @@ ln -sfn "$(pwd)/plan-diagram-viewer/skills/plan-diagram-link" ~/.agents/skills/p
 
 _(For tools that read `~/.claude/skills/`, symlink to `~/.claude/skills/plan-diagram-link` as well.)_
 
-### Using the Skill with an Agent
+### Using the Skill with an Agent (Claude Code, Pi, Cursor, etc.)
 
-Once installed, your agent automatically discovers `plan-diagram-link` when asked to design or explain architectures, or you can reference it explicitly:
+Once installed, agents match against the skill's `SKILL.md` description whenever you ask for a plan, architecture, or flow.
 
-- _"Draw the architecture and request flow for this plan and give me diagram links."_
+To **guarantee** Claude Code (or any agent) includes diagram links on _every_ non-trivial plan — even in Plan Mode when you don't explicitly mention diagrams — add this rule to your global `~/.claude/CLAUDE.md` (or project `CLAUDE.md` / `AGENTS.md`):
+
+```markdown
+When writing an implementation plan or explaining a non-trivial architecture (multi-file flow, service boundaries, data model, or state machine), use the `plan-diagram-link` skill to include 1–3 clickable `plan-diagram-viewer` links. Skip for trivial single-file or typo changes.
+```
+
+Example prompts:
+
+- _"Plan how we should add OAuth + session refresh to this app."_
 - _"Use `plan-diagram-link` to create links for the state machine and database schema."_
 
 ### Using the Link Generator CLI Directly
