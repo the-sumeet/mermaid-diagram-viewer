@@ -41,7 +41,7 @@ const DASHBOARD_LIGHT_VARIABLES: MermaidThemeVariables = {
 	clusterBkg: '#f8f5ef',
 	clusterBorder: '#d9ceb8',
 	edgeLabelBackground: '#fdfbf7',
-	fontFamily: 'Oxanium, ui-sans-serif, system-ui, sans-serif'
+	fontFamily: "'Oxanium', Arial, Helvetica, sans-serif"
 };
 
 const DASHBOARD_DARK_VARIABLES: MermaidThemeVariables = {
@@ -58,7 +58,7 @@ const DASHBOARD_DARK_VARIABLES: MermaidThemeVariables = {
 	clusterBkg: '#201e1d',
 	clusterBorder: '#47423e',
 	edgeLabelBackground: '#262322',
-	fontFamily: 'Oxanium, ui-sans-serif, system-ui, sans-serif'
+	fontFamily: "'Oxanium', Arial, Helvetica, sans-serif"
 };
 
 /** Build a Mermaid config derived from the tweakcn dashboard light/dark theme. */

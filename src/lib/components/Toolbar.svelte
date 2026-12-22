@@ -55,22 +55,25 @@
 <header
 	class="@container flex h-13 w-full min-w-0 shrink-0 items-center justify-between gap-2 border-b bg-background px-2.5 sm:px-3"
 >
-	<div class="flex min-w-0 items-center gap-2">
+	<div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
 		<Sidebar.Trigger class="size-8 shrink-0" title="Toggle editor sidebar (Cmd/Ctrl + B)" />
 		<div
 			class="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground"
 		>
 			PD
 		</div>
-		<span class="hidden text-sm font-semibold tracking-tight whitespace-nowrap @md:inline">
+		<span class="hidden min-w-0 truncate text-sm font-semibold tracking-tight @md:block">
 			Plan Diagram Viewer
 		</span>
-		<Badge variant="secondary" class="hidden max-w-44 truncate font-normal @sm:inline-flex">
+		<Badge
+			variant="secondary"
+			class="hidden max-w-44 min-w-0 shrink truncate font-normal @[54rem]:inline-flex"
+		>
 			{diagramTitle}
 		</Badge>
 	</div>
 
-	<div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
+	<div class="relative z-10 flex shrink-0 items-center gap-1 bg-background sm:gap-1.5">
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -152,7 +155,7 @@
 
 		<Button
 			size="sm"
-			class="h-8 gap-1.5 px-2.5 whitespace-nowrap"
+			class="h-8 gap-1.5 px-2 whitespace-nowrap @md:px-2.5"
 			onclick={onOpenExportModal}
 			title="Export SVG / PNG / WebP"
 		>

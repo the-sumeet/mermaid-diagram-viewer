@@ -129,11 +129,17 @@
 			}
 		};
 
+		const onFontsDone = () => {
+			void runRender();
+		};
+
 		window.addEventListener('hashchange', onHashChange);
 		window.addEventListener('keydown', onKeyDown);
+		document.fonts?.addEventListener('loadingdone', onFontsDone);
 		return () => {
 			window.removeEventListener('hashchange', onHashChange);
 			window.removeEventListener('keydown', onKeyDown);
+			document.fonts?.removeEventListener('loadingdone', onFontsDone);
 		};
 	});
 
