@@ -18,7 +18,6 @@
 	import { DIAGRAM_TEMPLATES, type DiagramTemplate } from '#lib/mermaid/templates.js';
 
 	interface Props {
-		diagramTitle: string;
 		isViewerOnly: boolean;
 		isDarkUi: boolean;
 		onToggleViewerOnly: () => void;
@@ -30,7 +29,6 @@
 	}
 
 	let {
-		diagramTitle,
 		isViewerOnly,
 		isDarkUi,
 		onToggleViewerOnly,
@@ -65,12 +63,6 @@
 		<span class="hidden min-w-0 truncate text-sm font-semibold tracking-tight @md:block">
 			Plan Diagram Viewer
 		</span>
-		<Badge
-			variant="secondary"
-			class="hidden max-w-44 min-w-0 shrink truncate font-normal @[54rem]:inline-flex"
-		>
-			{diagramTitle}
-		</Badge>
 	</div>
 
 	<div class="relative z-10 flex shrink-0 items-center gap-1 bg-background sm:gap-1.5">
