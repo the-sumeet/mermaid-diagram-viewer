@@ -6,11 +6,11 @@ Depends on: `url-codec` ([SPEC-url-codec.md](./SPEC-url-codec.md))
 
 ## Objective
 
-Create a companion agent skill (`SKILL.md`) and a lightweight Node.js CLI helper in this repository that encodes Mermaid diagrams (architecture, sequence, flow, C4, ER, state) into shareable `plan-diagram-viewer` URLs (and optionally Mermaid Live-compatible `#pako:` URLs) so coding agents can print clickable architecture diagram links directly in plans, PRs, and terminal summaries.
+Create a companion agent skill (`SKILL.md`) and a lightweight Node.js CLI helper in this repository that encodes Mermaid diagrams (architecture, sequence, flow, C4, ER, state) into shareable `mermaid-diagram-viewer` URLs (and optionally Mermaid Live-compatible `#pako:` URLs) so coding agents can print clickable architecture diagram links directly in plans, PRs, and terminal summaries.
 
 ### User Stories
 
-- As a developer reading an implementation plan or architecture summary from an AI agent, I get a clickable link that opens the exact Mermaid diagram in `plan-diagram-viewer` without copy-pasting code manually.
+- As a developer reading an implementation plan or architecture summary from an AI agent, I get a clickable link that opens the exact Mermaid diagram in `mermaid-diagram-viewer` without copy-pasting code manually.
 - As an AI agent following the skill, I can choose the right Mermaid diagram type(s) for a plan, pass the Mermaid syntax (via stdin, `--file`, or `--code`) to the link-generator script, and print clean Markdown links.
 
 ## Tech Stack
@@ -22,7 +22,7 @@ Create a companion agent skill (`SKILL.md`) and a lightweight Node.js CLI helper
 ## Commands
 
 ```sh
-node skills/plan-diagram-link/scripts/generate-link.mjs --help
+node skills/mermaid-diagram-viewer/scripts/generate-link.mjs --help
 npm run test
 npm run lint
 ```
@@ -31,7 +31,7 @@ npm run lint
 
 ```text
 skills/
-  plan-diagram-link/
+  mermaid-diagram-viewer/
     SKILL.md                    # Agent instructions: when/how to draw plan diagrams & print links
     scripts/
       generate-link.mjs         # CLI script (reads stdin / --file / --code, outputs URL or Markdown link)
@@ -41,25 +41,25 @@ skills/
 ## Code Style
 
 - Zero-build ESM `.mjs` or TypeScript helper that uses `pako` / `url-codec` logic cleanly without mutating inputs.
-- Supports configurable `--base-url` (defaults to `process.env.PLAN_DIAGRAM_VIEWER_URL || 'https://the-sumeet.github.io/plan-diagram-viewer/'`), `--theme` (`default|dark|forest|neutral|base`), `--format` (`pako|base64`), `--markdown` (`[View <title> Diagram](<url>)`), and `--title`.
+- Supports configurable `--base-url` (defaults to `process.env.MERMAID_DIAGRAM_VIEWER_URL || process.env.PLAN_DIAGRAM_VIEWER_URL || 'https://the-sumeet.github.io/mermaid-diagram-viewer/'`), `--theme` (`default|dark|forest|neutral|base`), `--format` (`pako|base64`), `--markdown` (`[View <title> Diagram](<url>)`), and `--title`.
 
 ## Testing Strategy
 
-- Unit tests in `skills/plan-diagram-link/scripts/generate-link.test.ts` verifying:
+- Unit tests in `skills/mermaid-diagram-viewer/scripts/generate-link.test.ts` verifying:
   - Encoding Mermaid code into `#pako:` and `#base64:` URLs that round-trip via `decodeState` from `src/lib/url-codec`.
   - `--theme`, `--base-url`, `--markdown`, `--title` flag handling.
   - Clear non-zero exit / error message on empty input.
 
 ## Boundaries
 
-- **Always:** Produce `#pako:` URLs compatible with both `plan-diagram-viewer` and Mermaid Live; validate non-empty Mermaid input; keep `SKILL.md` concise and actionable.
+- **Always:** Produce `#pako:` URLs compatible with both `mermaid-diagram-viewer` and Mermaid Live; validate non-empty Mermaid input; keep `SKILL.md` concise and actionable.
 - **Ask first:** Changing the default `--base-url` to a specific hosted domain; installing the skill globally outside this repo (e.g., `~/.agents/skills/`).
 - **Never:** Hardcode private tokens or internal URLs; modify `url-codec` contract.
 
 ## Success Criteria
 
 - `SKILL.md` clearly guides agents on selecting diagram types (System Architecture, Sequence, Flowchart, ER, State) and printing clickable links.
-- Running the script with Mermaid code via stdin or `--code` / `--file` outputs a valid URL whose hash decodes cleanly in `plan-diagram-viewer` and `decodeState`.
+- Running the script with Mermaid code via stdin or `--code` / `--file` outputs a valid URL whose hash decodes cleanly in `mermaid-diagram-viewer` and `decodeState`.
 - All unit tests, `npm run check`, and `npm run lint` pass.
 
 ## Out of Scope (Deferred)
@@ -69,4 +69,4 @@ skills/
 
 ## Open Questions
 
-None — approved with default base URL `https://the-sumeet.github.io/plan-diagram-viewer/` and global symlink at `~/.agents/skills/plan-diagram-link`.
+None — approved with default base URL `https://the-sumeet.github.io/mermaid-diagram-viewer/` and global symlink at `~/.agents/skills/mermaid-diagram-viewer`.

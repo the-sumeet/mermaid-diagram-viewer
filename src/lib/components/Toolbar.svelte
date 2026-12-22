@@ -61,7 +61,7 @@
 			PD
 		</div>
 		<span class="hidden min-w-0 truncate text-sm font-semibold tracking-tight @md:block">
-			Plan Diagram Viewer
+			Mermaid Diagram Viewer
 		</span>
 	</div>
 

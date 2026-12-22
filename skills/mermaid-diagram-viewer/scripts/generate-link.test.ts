@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { decodeState } from '../../../src/lib/url-codec/index.js';
 import {
@@ -9,6 +11,44 @@ import {
 } from './generate-link.mjs';
 
 describe('generate-link', () => {
+	test('defaults to the renamed Mermaid Diagram Viewer website', () => {
+		expect(DEFAULT_BASE_URL).toBe('https://the-sumeet.github.io/mermaid-diagram-viewer/');
+		expect(buildDiagramUrl({ code: 'flowchart LR\n  A --> B' })).toMatch(
+			/^https:\/\/the-sumeet\.github\.io\/mermaid-diagram-viewer\/#pako:/
+		);
+	});
+	test.each([
+		{
+			viewerUrl: 'https://diagrams.example.com/',
+			legacyUrl: 'https://legacy.example.com/',
+			expectedUrl: 'https://diagrams.example.com/'
+		},
+		{
+			viewerUrl: '',
+			legacyUrl: 'https://legacy.example.com/',
+			expectedUrl: 'https://legacy.example.com/'
+		}
+	])(
+		'uses the renamed environment variable with legacy fallback: $expectedUrl',
+		({ viewerUrl, legacyUrl, expectedUrl }) => {
+			const scriptPath = fileURLToPath(new URL('./generate-link.mjs', import.meta.url));
+			const output = execFileSync(
+				process.execPath,
+				[scriptPath, '--code', 'flowchart LR\n  A --> B'],
+				{
+					encoding: 'utf8',
+					env: {
+						...process.env,
+						MERMAID_DIAGRAM_VIEWER_URL: viewerUrl,
+						PLAN_DIAGRAM_VIEWER_URL: legacyUrl
+					}
+				}
+			);
+
+			expect(output.trim()).toMatch(`${expectedUrl}#pako:`);
+		}
+	);
+
 	test('encodeDiagramHash produces #pako: and #base64: hashes compatible with url-codec', () => {
 		const code = 'flowchart LR\n  A[Client] --> B[API]';
 		const pakoHash = encodeDiagramHash({ code, theme: 'dark', format: 'pako' });
@@ -43,10 +83,10 @@ describe('generate-link', () => {
 	});
 
 	test('formatLinkOutput returns raw URL or Markdown link when requested', () => {
-		const url = 'https://the-sumeet.github.io/plan-diagram-viewer/#pako:abc';
+		const url = 'https://the-sumeet.github.io/mermaid-diagram-viewer/#pako:abc';
 		expect(formatLinkOutput(url, { markdown: false, title: 'System' })).toBe(url);
 		expect(formatLinkOutput(url, { markdown: true, title: 'System Architecture' })).toBe(
-			'[View System Architecture Diagram](https://the-sumeet.github.io/plan-diagram-viewer/#pako:abc)'
+			'[View System Architecture Diagram](https://the-sumeet.github.io/mermaid-diagram-viewer/#pako:abc)'
 		);
 	});
 

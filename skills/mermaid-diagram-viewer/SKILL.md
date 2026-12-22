@@ -1,11 +1,11 @@
 ---
-name: plan-diagram-link
-description: Use automatically whenever Plan Mode is active or when designing an implementation plan, scoping architecture, designing system architecture, breaking work into steps before editing code, or explaining non-trivial multi-component flows, data models, or state transitions (skip for trivial single-file or typo changes) to generate clickable plan-diagram-viewer (and Mermaid Live-compatible) URLs for Mermaid architecture, class, sequence, flow, ER, state, and deployment diagrams.
+name: mermaid-diagram-viewer
+description: Use automatically whenever Plan Mode is active or when designing an implementation plan, scoping architecture, designing system architecture, breaking work into steps before editing code, or explaining non-trivial multi-component flows, data models, or state transitions (skip for trivial single-file or typo changes) to generate clickable mermaid-diagram-viewer (and Mermaid Live-compatible) URLs for Mermaid architecture, class, sequence, flow, ER, state, and deployment diagrams.
 ---
 
-# Plan Diagram Link
+# Mermaid Diagram Viewer
 
-Generate shareable `#pako:` diagram URLs pointing to `https://the-sumeet.github.io/plan-diagram-viewer/` (or `PLAN_DIAGRAM_VIEWER_URL`) so implementation plans and architectural explanations include interactive, clickable diagrams instead of text-only descriptions or raw Mermaid blocks alone.
+Generate shareable `#pako:` diagram URLs pointing to `https://the-sumeet.github.io/mermaid-diagram-viewer/` (or `MERMAID_DIAGRAM_VIEWER_URL`) so implementation plans and architectural explanations include interactive, clickable diagrams instead of text-only descriptions or raw Mermaid blocks alone.
 
 ## When to Use (and When to Skip)
 
@@ -22,10 +22,10 @@ Generate shareable `#pako:` diagram URLs pointing to `https://the-sumeet.github.
 
 ## How to Generate a Link
 
-Run `scripts/generate-link.mjs` **relative to the directory containing this `SKILL.md`** (for example `~/.claude/skills/plan-diagram-link/scripts/generate-link.mjs` or `~/.agents/skills/plan-diagram-link/scripts/generate-link.mjs`). It uses only built-in Node.js modules — no `npm install` needed:
+Run `scripts/generate-link.mjs` **relative to the directory containing this `SKILL.md`** (for example `~/.claude/skills/mermaid-diagram-viewer/scripts/generate-link.mjs` or `~/.agents/skills/mermaid-diagram-viewer/scripts/generate-link.mjs`). It uses only built-in Node.js modules — no `npm install` needed:
 
 ```sh
-SKILL_DIR="$(dirname "$(readlink -f ~/.claude/skills/plan-diagram-link/SKILL.md 2>/dev/null || readlink -f ~/.agents/skills/plan-diagram-link/SKILL.md)")"
+SKILL_DIR="$(dirname "$(readlink -f ~/.claude/skills/mermaid-diagram-viewer/SKILL.md 2>/dev/null || readlink -f ~/.agents/skills/mermaid-diagram-viewer/SKILL.md)")"
 
 node "$SKILL_DIR/scripts/generate-link.mjs" \
   --markdown \
@@ -43,7 +43,7 @@ EOF
 - `--markdown`, `-m`: Outputs `[View <title> Diagram](<url>)` ready to paste into Markdown plans or replies
 - `--title "<name>"`: Label used in the Markdown link (e.g., `"Auth Request Sequence"`)
 - `--theme <name>`: `default` (recommended), `dark`, `forest`, `neutral`, or `base`
-- `--base-url <url>`: Override the viewer URL (defaults to `PLAN_DIAGRAM_VIEWER_URL` or `https://the-sumeet.github.io/plan-diagram-viewer/`)
+- `--base-url <url>`: Override the viewer URL (defaults to `MERMAID_DIAGRAM_VIEWER_URL` or `https://the-sumeet.github.io/mermaid-diagram-viewer/`)
 - `--file <path>`: Read Mermaid syntax from an existing `.mmd` file
 
 ## Choosing the Right Diagram Type

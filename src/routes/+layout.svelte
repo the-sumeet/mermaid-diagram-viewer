@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Plan Diagram Viewer</title>
+	<title>Mermaid Diagram Viewer</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 

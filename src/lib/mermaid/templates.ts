@@ -68,7 +68,7 @@ export const DIAGRAM_TEMPLATES: readonly DiagramTemplate[] = [
 		category: 'Architecture',
 		description: 'High-level container boundaries and external integrations',
 		code: `C4Container
-  title Plan Diagram Platform — Container Diagram
+  title Mermaid Diagram Platform — Container Diagram
 
   Person(dev, "Developer", "Creates and shares architecture plans")
   System_Boundary(platform, "Diagram Viewer") {

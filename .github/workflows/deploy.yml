@@ -28,7 +28,7 @@ jobs:
       - run: npm run check
       - run: npm run build
         env:
-          BASE_PATH: /plan-diagram-viewer
+          BASE_PATH: /mermaid-diagram-viewer
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build

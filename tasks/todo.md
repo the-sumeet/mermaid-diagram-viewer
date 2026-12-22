@@ -12,5 +12,5 @@
 
 - [x] Task: Update `ThemeModal.svelte` and `src/routes/+page.svelte`
   - Acceptance: Switching app theme or light/dark mode updates all UI tokens immediately and persists in `localStorage`
-  - Verify: `npm run test && npm run check && npm run lint && BASE_PATH=/plan-diagram-viewer npm run build`
+  - Verify: `npm run test && npm run check && npm run lint && BASE_PATH=/mermaid-diagram-viewer npm run build`
   - Files: `src/lib/components/ThemeModal.svelte`, `src/routes/+page.svelte`, `spec/SPEC-app-themes.md`

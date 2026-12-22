@@ -1,5 +1,5 @@
 {
-	"name": "plan-diagram-viewer",
+	"name": "mermaid-diagram-viewer",
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",

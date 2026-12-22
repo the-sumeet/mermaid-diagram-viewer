@@ -204,7 +204,7 @@ export async function renderMermaidDiagram(
 			...resolvedConfig.config
 		});
 
-		const renderId = `plan-diagram-${++renderCounter}`;
+		const renderId = `mermaid-diagram-viewer-${++renderCounter}`;
 		const { svg } = await mermaid.render(renderId, trimmedCode);
 		return { ok: true, svg: fitSvgLabelBoxes(svg) };
 	} catch (err) {

@@ -31,16 +31,16 @@ const MIN_PLAN_LENGTH_FOR_DIAGRAM = 250;
  * @returns {HookOutput | null}
  */
 export function evaluateHookPayload(payload, pluginRoot) {
-	const scriptPath = `${pluginRoot}/skills/plan-diagram-link/scripts/generate-link.mjs`;
+	const scriptPath = `${pluginRoot}/skills/mermaid-diagram-viewer/scripts/generate-link.mjs`;
 
 	if (payload.hook_event_name === 'UserPromptSubmit' && payload.permission_mode === 'plan') {
 		return {
 			hookSpecificOutput: {
 				hookEventName: 'UserPromptSubmit',
 				additionalContext:
-					'Plan Mode is active. If this plan needs visual explanation (multiple components, API/request flows, state transitions, or data models), invoke the `plan-diagram-link` skill or run `node "' +
+					'Plan Mode is active. If this plan needs visual explanation (multiple components, API/request flows, state transitions, or data models), invoke the `mermaid-diagram-viewer` skill or run `node "' +
 					scriptPath +
-					'" --markdown --title "<Title>"` and embed 1–3 clickable `plan-diagram-viewer` links in the plan. Skip only for trivial single-file or typo changes.'
+					'" --markdown --title "<Title>"` and embed 1–3 clickable `mermaid-diagram-viewer` links in the plan. Skip only for trivial single-file or typo changes.'
 			}
 		};
 	}
@@ -59,6 +59,7 @@ export function evaluateHookPayload(payload, pluginRoot) {
 		const content = readPlanContent(payload.tool_input);
 		if (
 			content.length < MIN_PLAN_LENGTH_FOR_DIAGRAM ||
+			content.includes('mermaid-diagram-viewer') ||
 			content.includes('plan-diagram-viewer') ||
 			content.includes('mermaid.live')
 		) {
@@ -71,7 +72,7 @@ export function evaluateHookPayload(payload, pluginRoot) {
 				additionalContext:
 					'This plan file does not yet include a clickable diagram link. If the plan introduces or changes multi-component architecture, request/event flows, state transitions, or data models, run `node "' +
 					scriptPath +
-					'" --markdown --title "<Title>"` and add 1–3 `plan-diagram-viewer` links to the plan before exiting Plan Mode.'
+					'" --markdown --title "<Title>"` and add 1–3 `mermaid-diagram-viewer` links to the plan before exiting Plan Mode.'
 			}
 		};
 	}

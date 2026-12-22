@@ -4,7 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 export const DEFAULT_BASE_URL =
-	process.env.PLAN_DIAGRAM_VIEWER_URL || 'https://the-sumeet.github.io/plan-diagram-viewer/';
+	process.env.MERMAID_DIAGRAM_VIEWER_URL ||
+	process.env.PLAN_DIAGRAM_VIEWER_URL ||
+	'https://the-sumeet.github.io/mermaid-diagram-viewer/';
 
 const VALID_THEMES = new Set(['default', 'dark', 'forest', 'neutral', 'base']);
 const VALID_FORMATS = new Set(['pako', 'base64']);
@@ -58,7 +60,7 @@ export function encodeDiagramHash({ code, theme = 'default', format = 'pako' }) 
 }
 
 /**
- * Build a full `plan-diagram-viewer` URL from Mermaid code and options.
+ * Build a full `mermaid-diagram-viewer` URL from Mermaid code and options.
  * @param {{ code: string; baseUrl?: string; theme?: string; format?: string }} options
  * @returns {string}
  */
