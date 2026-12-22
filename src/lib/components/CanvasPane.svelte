@@ -27,6 +27,7 @@
 	let dragStartX = $state(0);
 	let dragStartY = $state(0);
 	let isFullscreen = $state(false);
+	let hasUserAdjustedView = $state(false);
 
 	const MIN_ZOOM = 0.15;
 	const MAX_ZOOM = 5;
@@ -36,22 +37,22 @@
 	}
 
 	export function resetView() {
+		hasUserAdjustedView = true;
 		scale = 1;
 		panX = 0;
 		panY = 0;
 	}
 
 	function zoomBy(delta: number) {
+		hasUserAdjustedView = true;
 		scale = clampZoom(scale + delta);
 	}
 
-	function fitToViewport() {
+	function fitToViewport(maxAutoScale = 2) {
 		if (!containerEl) return;
 		const svgEl = containerEl.querySelector('svg');
-		if (!svgEl) {
-			resetView();
-			return;
-		}
+		if (!svgEl) return;
+
 		const containerRect = containerEl.getBoundingClientRect();
 		const svgRect = svgEl.getBoundingClientRect();
 		const unscaledWidth = svgRect.width / scale;
@@ -62,7 +63,7 @@
 		const targetScale = Math.min(
 			(containerRect.width - padding) / unscaledWidth,
 			(containerRect.height - padding) / unscaledHeight,
-			2
+			maxAutoScale
 		);
 		scale = clampZoom(targetScale);
 		panX = 0;
@@ -71,6 +72,7 @@
 
 	function handleWheel(event: WheelEvent) {
 		event.preventDefault();
+		hasUserAdjustedView = true;
 		const factor = event.deltaY < 0 ? 0.12 : -0.12;
 		scale = clampZoom(scale + factor);
 	}
@@ -78,6 +80,7 @@
 	function handlePointerDown(event: PointerEvent) {
 		if (event.button !== 0) return;
 		isDragging = true;
+		hasUserAdjustedView = true;
 		dragStartX = event.clientX - panX;
 		dragStartY = event.clientY - panY;
 		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -105,6 +108,14 @@
 			isFullscreen = false;
 		}
 	}
+
+	$effect(() => {
+		if (!svgMarkup || hasUserAdjustedView) return;
+		const frame = requestAnimationFrame(() => {
+			fitToViewport(1);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
 
 	$effect(() => {
 		function onFullscreenChange() {
@@ -145,7 +156,7 @@
 	>
 		{#if svgMarkup}
 			<div
-				class="pointer-events-none origin-center transition-transform duration-75 ease-out"
+				class="pointer-events-none origin-center transition-transform duration-75 ease-out [&>svg]:max-w-none"
 				style:transform={`translate(${panX}px, ${panY}px) scale(${scale})`}
 			>
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -192,7 +203,10 @@
 			variant="ghost"
 			size="icon"
 			class="size-7"
-			onclick={fitToViewport}
+			onclick={() => {
+				hasUserAdjustedView = true;
+				fitToViewport(2);
+			}}
 			title="Fit to screen"
 		>
 			<Scan class="size-3.5" />

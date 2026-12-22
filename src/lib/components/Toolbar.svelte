@@ -14,6 +14,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.js';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { DIAGRAM_TEMPLATES, type DiagramTemplate } from '#lib/mermaid/templates.js';
 
 	interface Props {
@@ -52,27 +53,36 @@
 </script>
 
 <header
-	class="flex h-13 shrink-0 items-center justify-between gap-2 border-b bg-background px-3 sm:px-4"
+	class="@container flex h-13 w-full min-w-0 shrink-0 items-center justify-between gap-2 border-b bg-background px-2.5 sm:px-3"
 >
-	<div class="flex min-w-0 items-center gap-2.5">
+	<div class="flex min-w-0 items-center gap-2">
+		<Sidebar.Trigger class="size-8 shrink-0" title="Toggle editor sidebar (Cmd/Ctrl + B)" />
 		<div
 			class="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground"
 		>
 			PD
 		</div>
-		<span class="hidden text-sm font-semibold tracking-tight sm:inline">Plan Diagram Viewer</span>
-		<Badge variant="secondary" class="max-w-[180px] truncate font-normal">
+		<span class="hidden text-sm font-semibold tracking-tight whitespace-nowrap @md:inline">
+			Plan Diagram Viewer
+		</span>
+		<Badge variant="secondary" class="hidden max-w-44 truncate font-normal @sm:inline-flex">
 			{diagramTitle}
 		</Badge>
 	</div>
 
-	<div class="flex items-center gap-1.5">
+	<div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
-					<Button {...props} variant="ghost" size="sm" class="gap-1.5">
-						<LayoutTemplate class="size-4" />
-						<span class="hidden md:inline">Templates</span>
+					<Button
+						{...props}
+						variant="ghost"
+						size="sm"
+						class="h-8 gap-1.5 px-2 whitespace-nowrap @xl:px-2.5"
+						title="Templates"
+					>
+						<LayoutTemplate class="size-4 shrink-0" />
+						<span class="hidden @xl:inline">Templates</span>
 					</Button>
 				{/snippet}
 			</DropdownMenu.Trigger>
@@ -98,12 +108,12 @@
 		<Button
 			variant="ghost"
 			size="sm"
-			class="gap-1.5"
+			class="h-8 gap-1.5 px-2 whitespace-nowrap @xl:px-2.5"
 			onclick={onOpenHistory}
 			title="Saved & Recent"
 		>
-			<History class="size-4" />
-			<span class="hidden lg:inline">History</span>
+			<History class="size-4 shrink-0" />
+			<span class="hidden @2xl:inline">History</span>
 		</Button>
 
 		<Separator orientation="vertical" class="mx-0.5 h-5" />
@@ -111,38 +121,49 @@
 		<Button
 			variant={isViewerOnly ? 'secondary' : 'ghost'}
 			size="sm"
-			class="gap-1.5"
+			class="h-8 gap-1.5 px-2 whitespace-nowrap @xl:px-2.5"
 			onclick={onToggleViewerOnly}
-			title={isViewerOnly ? 'Show Editor (Split View)' : 'Viewer / Presentation Mode'}
+			title={isViewerOnly ? 'Show Toolbar & Editor' : 'Presentation Mode (Cmd/Ctrl+Shift+F)'}
 		>
 			{#if isViewerOnly}
-				<PanelLeft class="size-4" />
-				<span class="hidden sm:inline">Edit</span>
+				<PanelLeft class="size-4 shrink-0" />
+				<span class="hidden @xl:inline">Edit</span>
 			{:else}
-				<Eye class="size-4" />
-				<span class="hidden sm:inline">Present</span>
+				<Eye class="size-4 shrink-0" />
+				<span class="hidden @xl:inline">Present</span>
 			{/if}
 		</Button>
 
-		<Button variant="outline" size="sm" class="gap-1.5" onclick={handleCopyUrl}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="h-8 gap-1.5 px-2 whitespace-nowrap @lg:px-2.5"
+			onclick={handleCopyUrl}
+			title="Copy shareable link"
+		>
 			{#if copiedUrl}
-				<Check class="size-4 text-emerald-500" />
-				<span class="hidden sm:inline">Copied</span>
+				<Check class="size-4 shrink-0 text-emerald-500" />
+				<span class="hidden @lg:inline">Copied</span>
 			{:else}
-				<Link2 class="size-4" />
-				<span class="hidden sm:inline">Share</span>
+				<Link2 class="size-4 shrink-0" />
+				<span class="hidden @lg:inline">Share</span>
 			{/if}
 		</Button>
 
-		<Button size="sm" class="gap-1.5" onclick={onOpenExportModal}>
-			<Download class="size-4" />
-			<span class="hidden sm:inline">Export</span>
+		<Button
+			size="sm"
+			class="h-8 gap-1.5 px-2.5 whitespace-nowrap"
+			onclick={onOpenExportModal}
+			title="Export SVG / PNG / WebP"
+		>
+			<Download class="size-4 shrink-0" />
+			<span class="hidden @md:inline">Export</span>
 		</Button>
 
 		<Button
 			variant="ghost"
 			size="icon"
-			class="size-8"
+			class="size-8 shrink-0"
 			onclick={onToggleDarkUi}
 			title={isDarkUi ? 'Switch to light mode' : 'Switch to dark mode'}
 		>

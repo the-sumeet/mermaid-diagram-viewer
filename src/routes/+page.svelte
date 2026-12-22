@@ -5,6 +5,7 @@
 	import ExportModal from '#lib/components/ExportModal.svelte';
 	import HistoryDrawer from '#lib/components/HistoryDrawer.svelte';
 	import Toolbar from '#lib/components/Toolbar.svelte';
+	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import { copyText } from '#lib/export/export.js';
 	import {
 		addHistoryEntry,
@@ -35,15 +36,13 @@
 	let isRendering = $state(false);
 	let isInitialized = $state(false);
 
+	let isSidebarOpen = $state(true);
 	let isViewerOnly = $state(false);
 	let isDarkUi = $state(false);
 
 	let isExportModalOpen = $state(false);
 	let isHistoryOpen = $state(false);
 	let historyEntries = $state<HistoryEntry[]>([]);
-
-	let splitPercent = $state(40);
-	let isResizingSplit = $state(false);
 
 	const diagramTitle = $derived(deriveDiagramTitle(code));
 
@@ -179,46 +178,16 @@
 		historyEntries = removeHistoryEntry(historyEntries, id);
 		saveHistory(historyEntries);
 	}
-
-	function startSplitResize(event: PointerEvent) {
-		isResizingSplit = true;
-		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-	}
-
-	function moveSplitResize(event: PointerEvent) {
-		if (!isResizingSplit) return;
-		const percent = (event.clientX / window.innerWidth) * 100;
-		splitPercent = Math.min(70, Math.max(22, percent));
-	}
-
-	function stopSplitResize(event: PointerEvent) {
-		if (!isResizingSplit) return;
-		isResizingSplit = false;
-		(event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
-	}
 </script>
 
-<div class="flex h-dvh w-screen flex-col overflow-hidden bg-background text-foreground">
+<Sidebar.Provider
+	bind:open={isSidebarOpen}
+	style="--sidebar-width: 24rem; --sidebar-width-mobile: 22rem;"
+	class="h-dvh min-h-0 w-screen overflow-hidden bg-background text-foreground"
+>
 	{#if !isViewerOnly}
-		<Toolbar
-			{diagramTitle}
-			{isViewerOnly}
-			{isDarkUi}
-			onToggleViewerOnly={() => (isViewerOnly = !isViewerOnly)}
-			onToggleDarkUi={handleToggleDarkUi}
-			onSelectTemplate={handleSelectTemplate}
-			onOpenExportModal={() => (isExportModalOpen = true)}
-			onOpenHistory={() => (isHistoryOpen = true)}
-			onCopyShareUrl={() => copyText(shareUrl)}
-		/>
-	{/if}
-
-	<main class="flex min-h-0 flex-1 flex-col md:flex-row">
-		{#if !isViewerOnly}
-			<div
-				class="h-[44%] min-h-0 w-full shrink-0 border-b md:h-full md:border-r md:border-b-0"
-				style:--split-width={`${splitPercent}%`}
-			>
+		<Sidebar.Root collapsible="offcanvas">
+			<Sidebar.Content class="h-full overflow-hidden p-0">
 				<EditorPane
 					{code}
 					{configJson}
@@ -243,21 +212,27 @@
 						saveToHistory(false);
 					}}
 				/>
-			</div>
+			</Sidebar.Content>
+			<Sidebar.Rail />
+		</Sidebar.Root>
+	{/if}
 
-			<div
-				role="separator"
-				aria-orientation="vertical"
-				aria-label="Resize editor and preview"
-				onpointerdown={startSplitResize}
-				onpointermove={moveSplitResize}
-				onpointerup={stopSplitResize}
-				onpointercancel={stopSplitResize}
-				class="hidden w-1.5 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-primary/20 md:block"
-			></div>
+	<Sidebar.Inset class="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+		{#if !isViewerOnly}
+			<Toolbar
+				{diagramTitle}
+				{isViewerOnly}
+				{isDarkUi}
+				onToggleViewerOnly={() => (isViewerOnly = !isViewerOnly)}
+				onToggleDarkUi={handleToggleDarkUi}
+				onSelectTemplate={handleSelectTemplate}
+				onOpenExportModal={() => (isExportModalOpen = true)}
+				onOpenHistory={() => (isHistoryOpen = true)}
+				onCopyShareUrl={() => copyText(shareUrl)}
+			/>
 		{/if}
 
-		<div class="flex min-h-0 flex-1">
+		<div class="flex min-h-0 min-w-0 flex-1">
 			<CanvasPane
 				{svgMarkup}
 				{isViewerOnly}
@@ -265,8 +240,8 @@
 				onExitViewerOnly={() => (isViewerOnly = false)}
 			/>
 		</div>
-	</main>
-</div>
+	</Sidebar.Inset>
+</Sidebar.Provider>
 
 <ExportModal
 	open={isExportModalOpen}
@@ -289,11 +264,3 @@
 	onTogglePin={handleTogglePin}
 	onRemoveEntry={handleRemoveHistory}
 />
-
-<style>
-	@media (min-width: 768px) {
-		div[style*='--split-width'] {
-			width: var(--split-width);
-		}
-	}
-</style>

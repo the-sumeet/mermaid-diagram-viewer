@@ -81,8 +81,10 @@
 	}
 </script>
 
-<section class="flex h-full min-h-0 flex-col bg-background">
-	<div class="flex items-center justify-between gap-2 border-b px-3 py-2">
+<section class="flex h-full min-h-0 min-w-0 flex-col bg-sidebar text-sidebar-foreground">
+	<div
+		class="flex flex-wrap items-center justify-between gap-2 border-b border-sidebar-border px-3 py-2"
+	>
 		<Tabs.Root
 			value={editorMode}
 			onValueChange={(value: string) => {
@@ -92,19 +94,22 @@
 			}}
 		>
 			<Tabs.List class="h-8">
-				<Tabs.Trigger value="code" class="px-3 text-xs">Mermaid Code</Tabs.Trigger>
-				<Tabs.Trigger value="config" class="px-3 text-xs">Config JSON</Tabs.Trigger>
+				<Tabs.Trigger value="code" class="px-2.5 text-xs whitespace-nowrap">Code</Tabs.Trigger>
+				<Tabs.Trigger value="config" class="px-2.5 text-xs whitespace-nowrap">Config</Tabs.Trigger>
 			</Tabs.List>
 		</Tabs.Root>
 
-		<div class="flex items-center gap-3">
-			<div class="flex items-center gap-2">
+		<div class="flex shrink-0 items-center gap-2.5">
+			<div class="flex items-center gap-1.5">
 				<Switch
 					id="auto-sync-switch"
 					checked={autoSync}
 					onCheckedChange={(checked: boolean) => onAutoSyncChange(checked)}
 				/>
-				<Label for="auto-sync-switch" class="cursor-pointer text-xs text-muted-foreground">
+				<Label
+					for="auto-sync-switch"
+					class="cursor-pointer text-xs whitespace-nowrap text-muted-foreground"
+				>
 					Auto-sync
 				</Label>
 			</div>
@@ -112,7 +117,7 @@
 			<Button
 				variant="secondary"
 				size="sm"
-				class="h-7 gap-1 px-2.5 text-xs"
+				class="h-7 shrink-0 gap-1 px-2 text-xs whitespace-nowrap"
 				onclick={onManualRender}
 				disabled={isRendering}
 				title="Render diagram (Cmd/Ctrl + Enter)"
@@ -127,7 +132,7 @@
 		<div
 			bind:this={lineNumbersEl}
 			aria-hidden="true"
-			class="w-11 shrink-0 overflow-hidden border-r bg-muted/30 py-3 pr-2 text-right font-mono text-xs leading-6 text-muted-foreground select-none"
+			class="w-10 shrink-0 overflow-hidden border-r border-sidebar-border bg-muted/30 py-3 pr-2 text-right font-mono text-xs leading-6 text-muted-foreground select-none"
 		>
 			{#each Array.from({ length: lineCount }, (_, i) => i + 1) as num (num)}
 				<div>{num}</div>
@@ -144,7 +149,7 @@
 			autocapitalize="off"
 			autocomplete="off"
 			aria-label={editorMode === 'code' ? 'Mermaid diagram code' : 'Mermaid JSON configuration'}
-			class="h-full w-full resize-none bg-transparent p-3 font-mono text-xs leading-6 text-foreground outline-none"
+			class="h-full min-w-0 flex-1 resize-none bg-transparent p-3 font-mono text-xs leading-6 text-foreground outline-none"
 			placeholder={editorMode === 'code'
 				? 'flowchart TD\n  A[Start] --> B[End]'
 				: '{\n  "theme": "default"\n}'}></textarea>

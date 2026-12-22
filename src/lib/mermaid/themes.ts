@@ -28,37 +28,37 @@ export type ParseConfigResult =
 	{ ok: true; config: MermaidConfigObject } | { ok: false; error: string };
 
 const DASHBOARD_LIGHT_VARIABLES: MermaidThemeVariables = {
-	background: '#ffffff',
-	mainBkg: '#f5f5f5',
-	primaryColor: '#f5f5f5',
-	primaryTextColor: '#0a0a0a',
-	primaryBorderColor: '#d4d4d4',
-	secondaryColor: '#fafafa',
-	tertiaryColor: '#f5f5f5',
-	lineColor: '#737373',
-	textColor: '#0a0a0a',
-	nodeBorder: '#d4d4d4',
-	clusterBkg: '#fafafa',
-	clusterBorder: '#e5e5e5',
-	edgeLabelBackground: '#ffffff',
-	fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+	background: '#fdfbf7',
+	mainBkg: '#f4efe6',
+	primaryColor: '#f4efe6',
+	primaryTextColor: '#423c36',
+	primaryBorderColor: '#d9ceb8',
+	secondaryColor: '#f8f5ef',
+	tertiaryColor: '#efe8da',
+	lineColor: '#756c63',
+	textColor: '#423c36',
+	nodeBorder: '#d9ceb8',
+	clusterBkg: '#f8f5ef',
+	clusterBorder: '#d9ceb8',
+	edgeLabelBackground: '#fdfbf7',
+	fontFamily: 'Oxanium, ui-sans-serif, system-ui, sans-serif'
 };
 
 const DASHBOARD_DARK_VARIABLES: MermaidThemeVariables = {
-	background: '#0a0a0a',
-	mainBkg: '#262626',
-	primaryColor: '#262626',
-	primaryTextColor: '#fafafa',
-	primaryBorderColor: '#404040',
-	secondaryColor: '#171717',
-	tertiaryColor: '#262626',
-	lineColor: '#a3a3a3',
-	textColor: '#fafafa',
-	nodeBorder: '#404040',
-	clusterBkg: '#171717',
-	clusterBorder: '#2e2e2e',
-	edgeLabelBackground: '#171717',
-	fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+	background: '#1b1918',
+	mainBkg: '#262322',
+	primaryColor: '#262322',
+	primaryTextColor: '#f5f5f4',
+	primaryBorderColor: '#47423e',
+	secondaryColor: '#201e1d',
+	tertiaryColor: '#2e2a28',
+	lineColor: '#a8a29e',
+	textColor: '#f5f5f4',
+	nodeBorder: '#47423e',
+	clusterBkg: '#201e1d',
+	clusterBorder: '#47423e',
+	edgeLabelBackground: '#262322',
+	fontFamily: 'Oxanium, ui-sans-serif, system-ui, sans-serif'
 };
 
 /** Build a Mermaid config derived from the tweakcn dashboard light/dark theme. */
