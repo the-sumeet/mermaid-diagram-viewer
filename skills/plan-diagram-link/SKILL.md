@@ -1,6 +1,6 @@
 ---
 name: plan-diagram-link
-description: Generate clickable plan-diagram-viewer (and Mermaid Live-compatible) URLs for Mermaid architecture, sequence, flow, ER, and state diagrams. Use whenever writing an implementation plan, designing system architecture, or explaining non-trivial multi-component flows, data models, or state transitions (skip for trivial single-file or typo changes).
+description: Use automatically whenever Plan Mode is active or when designing an implementation plan, scoping architecture, designing system architecture, breaking work into steps before editing code, or explaining non-trivial multi-component flows, data models, or state transitions (skip for trivial single-file or typo changes) to generate clickable plan-diagram-viewer (and Mermaid Live-compatible) URLs for Mermaid architecture, sequence, flow, ER, and state diagrams. 
 ---
 
 # Plan Diagram Link
