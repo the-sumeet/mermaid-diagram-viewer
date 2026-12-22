@@ -1,0 +1,14 @@
+{
+	"name": "plan-diagram-viewer",
+	"description": "Plan Diagram Viewer & Plan Mode Mermaid diagram link plugin",
+	"owner": {
+		"name": "the-sumeet"
+	},
+	"plugins": [
+		{
+			"name": "plan-diagram-link",
+			"description": "Automatically include clickable plan-diagram-viewer Mermaid architecture and flow diagrams in Plan Mode plans.",
+			"source": "./"
+		}
+	]
+}

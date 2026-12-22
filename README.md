@@ -20,15 +20,28 @@ The `plan-diagram-link` skill teaches AI coding agents (Pi, Antigravity, Claude 
 
 Its helper script (`skills/plan-diagram-link/scripts/generate-link.mjs`) uses only built-in Node.js modules (`node:zlib`, `node:fs`, `node:url`) — **no `npm install` is required** to run the skill.
 
-### Installing the Skill
+### Installing
 
-#### Option 1: Using `skills` CLI (Recommended)
+#### Option 1: Claude Code Plugin (Recommended for Claude Code — Automatic Plan Mode Diagrams)
 
-```sh
-npx skills add the-sumeet/plan-diagram-viewer
+Install as a Claude Code plugin so **both** the skill and the Plan Mode lifecycle hooks (`UserPromptSubmit` + `PostToolUse`) are enabled automatically:
+
+```text
+/plugin marketplace add the-sumeet/plan-diagram-viewer
+/plugin install plan-diagram-link@plan-diagram-viewer
 ```
 
-#### Option 2: Manual Clone & Symlink
+#### Option 2: `skills` CLI (Pi, Antigravity, Cursor, Codex, etc.)
+
+```sh
+# Install globally
+npx skills add the-sumeet/plan-diagram-viewer -g
+
+# Update later
+npx skills update plan-diagram-link -g -y
+```
+
+#### Option 3: Manual Clone & Symlink
 
 ```sh
 git clone https://github.com/the-sumeet/plan-diagram-viewer.git
@@ -38,11 +51,10 @@ ln -sfn "$(pwd)/plan-diagram-viewer/skills/plan-diagram-link" ~/.agents/skills/p
 
 _(For tools that read `~/.claude/skills/`, symlink to `~/.claude/skills/plan-diagram-link` as well.)_
 
-### Using the Skill with an Agent (Claude Code, Pi, Cursor, etc.)
+### Using with an Agent
 
-Once installed, agents match against the skill's `SKILL.md` description whenever you ask for a plan, architecture, or flow.
-
-To **guarantee** Claude Code (or any agent) includes diagram links on _every_ non-trivial plan — even in Plan Mode when you don't explicitly mention diagrams — add this rule to your global `~/.claude/CLAUDE.md` (or project `CLAUDE.md` / `AGENTS.md`):
+- **Claude Code (Plugin)**: When Plan Mode is active, the bundled hooks automatically remind Claude to embed clickable `plan-diagram-viewer` links whenever the plan needs visual explanation.
+- **Pi / Cursor / Codex (`skills` CLI)**: Agents match against `SKILL.md` whenever you ask for a plan, architecture, or flow. If you want deterministic enforcement in non-plugin agents, add this rule to `~/.config/ai/rules`, `~/.claude/CLAUDE.md`, or `AGENTS.md`:
 
 ```markdown
 When writing an implementation plan or explaining a non-trivial architecture (multi-file flow, service boundaries, data model, or state machine), use the `plan-diagram-link` skill to include 1–3 clickable `plan-diagram-viewer` links. Skip for trivial single-file or typo changes.

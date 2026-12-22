@@ -1,0 +1,11 @@
+{
+	"name": "plan-diagram-link",
+	"version": "1.0.0",
+	"description": "Automatically prompt Claude in Plan Mode to generate clickable plan-diagram-viewer Mermaid architecture and flow diagrams.",
+	"author": {
+		"name": "the-sumeet"
+	},
+	"repository": "https://github.com/the-sumeet/plan-diagram-viewer",
+	"homepage": "https://the-sumeet.github.io/plan-diagram-viewer/",
+	"license": "MIT"
+}
