@@ -7,6 +7,7 @@ A free, 100% client-side static Mermaid diagram editor, viewer, and exporter —
 ## Features
 
 - **Mermaid Live URL Compatibility**: Opens `#pako:...` and `#base64:...` state hashes seamlessly. You can even swap `mermaid.live` for `the-sumeet.github.io/mermaid-diagram-viewer` on `/edit#pako:...` or `/view#pako:...` links.
+- **CodeMirror Editor**: Mermaid syntax highlighting and JSON configuration editing, line numbers, undo/redo, search, two-space indentation, and Cmd/Ctrl + Enter to render. Each tab retains its own edit history.
 - **Split Editor & Presentation Mode**: Live auto-sync Mermaid Code + Config JSON editor on the left, interactive pan/zoom/fit/fullscreen canvas on the right, and a distraction-free Viewer/Presentation toggle (`Cmd/Ctrl + Shift + F`, `Esc` to exit).
 - **Unified Light & Dark Theme**: Styled with the `tweakcn` Dashboard theme in both Light and Dark modes; Mermaid diagrams automatically adapt to match, while respecting custom colors written directly in Mermaid syntax (`%%{init: ...}%%`) or `Config JSON`.
 - **High-Res Exports (No Paywall)**: Download **SVG**, **PNG**, or **WebP** at `1x`–`4x` resolution with transparent, white, dark, or custom backgrounds, or copy SVG, PNG, shareable URLs, and Markdown links in one click.

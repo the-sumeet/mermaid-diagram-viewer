@@ -201,6 +201,7 @@
 					{autoSync}
 					{errorMessage}
 					{isRendering}
+					{isDarkUi}
 					onCodeChange={(next: string) => {
 						code = next;
 					}}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { AlertCircle, Play } from '@lucide/svelte';
+	import CodeMirrorEditor from './CodeMirrorEditor.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
@@ -12,6 +13,7 @@
 		autoSync: boolean;
 		errorMessage: string | null;
 		isRendering: boolean;
+		isDarkUi: boolean;
 		onCodeChange: (nextCode: string) => void;
 		onConfigChange: (nextConfig: string) => void;
 		onEditorModeChange: (mode: 'code' | 'config') => void;
@@ -26,6 +28,7 @@
 		autoSync,
 		errorMessage,
 		isRendering,
+		isDarkUi,
 		onCodeChange,
 		onConfigChange,
 		onEditorModeChange,
@@ -33,52 +36,7 @@
 		onManualRender
 	}: Props = $props();
 
-	let lineNumbersEl = $state<HTMLDivElement | null>(null);
-	let textareaEl = $state<HTMLTextAreaElement | null>(null);
-
 	const activeValue = $derived(editorMode === 'code' ? code : configJson);
-	const lineCount = $derived(Math.max(1, activeValue.split('\n').length));
-
-	function syncScroll() {
-		if (lineNumbersEl && textareaEl) {
-			lineNumbersEl.scrollTop = textareaEl.scrollTop;
-		}
-	}
-
-	function handleInput(event: Event) {
-		const target = event.currentTarget as HTMLTextAreaElement;
-		if (editorMode === 'code') {
-			onCodeChange(target.value);
-		} else {
-			onConfigChange(target.value);
-		}
-	}
-
-	function handleKeydown(event: KeyboardEvent) {
-		if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-			event.preventDefault();
-			onManualRender();
-			return;
-		}
-		if (event.key === 'Tab') {
-			event.preventDefault();
-			const target = event.currentTarget as HTMLTextAreaElement;
-			const start = target.selectionStart;
-			const end = target.selectionEnd;
-			const next = `${target.value.slice(0, start)}  ${target.value.slice(end)}`;
-			if (editorMode === 'code') {
-				onCodeChange(next);
-			} else {
-				onConfigChange(next);
-			}
-			requestAnimationFrame(() => {
-				if (textareaEl) {
-					textareaEl.selectionStart = start + 2;
-					textareaEl.selectionEnd = start + 2;
-				}
-			});
-		}
-	}
 </script>
 
 <section class="flex h-full min-h-0 min-w-0 flex-col bg-sidebar text-sidebar-foreground">
@@ -129,30 +87,13 @@
 	</div>
 
 	<div class="relative flex min-h-0 flex-1 overflow-hidden">
-		<div
-			bind:this={lineNumbersEl}
-			aria-hidden="true"
-			class="w-10 shrink-0 overflow-hidden border-r border-sidebar-border bg-muted/30 py-3 pr-2 text-right font-mono text-xs leading-6 text-muted-foreground select-none"
-		>
-			{#each Array.from({ length: lineCount }, (_, i) => i + 1) as num (num)}
-				<div>{num}</div>
-			{/each}
-		</div>
-
-		<textarea
-			bind:this={textareaEl}
+		<CodeMirrorEditor
 			value={activeValue}
-			oninput={handleInput}
-			onscroll={syncScroll}
-			onkeydown={handleKeydown}
-			spellcheck="false"
-			autocapitalize="off"
-			autocomplete="off"
-			aria-label={editorMode === 'code' ? 'Mermaid diagram code' : 'Mermaid JSON configuration'}
-			class="h-full min-w-0 flex-1 resize-none bg-transparent p-3 font-mono text-xs leading-6 text-foreground outline-none"
-			placeholder={editorMode === 'code'
-				? 'flowchart TD\n  A[Start] --> B[End]'
-				: '{\n  "theme": "default"\n}'}></textarea>
+			mode={editorMode}
+			isDark={isDarkUi}
+			onChange={editorMode === 'code' ? onCodeChange : onConfigChange}
+			onRender={onManualRender}
+		/>
 	</div>
 
 	{#if errorMessage}

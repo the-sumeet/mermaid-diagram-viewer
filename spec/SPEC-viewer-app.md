@@ -120,8 +120,8 @@ export function addHistoryEntry(
 
 - Hand-drawn (`roughjs`) look & ELK layout engine (`@mermaid-js/layout-elk`) — V2.
 - Collaborative real-time editing / cloud sync — V2.
-- Full CodeMirror/Monaco bundle unless plain enhanced textarea proves insufficient — V2 (start with a lightweight, fast line-numbered/tab-indented code editor; keep bundle lean).
+- Monaco editor — deferred. CodeMirror 6 is approved for the Code and Config tabs, loaded client-side with Mermaid syntax highlighting and JSON language support, independent tab histories, theme-aware styling, search, indentation, and Cmd/Ctrl + Enter rendering.
 
 ## Open Questions
 
-None — approved with `mermaid`, `shadcn-svelte`, and lightweight line-numbered code editor.
+None — approved with `mermaid`, `shadcn-svelte`, and CodeMirror 6. Use Mermaid's official `mermaidLanguage()` highlighting-only extension; rendering remains the source of syntax errors. See https://codemirror.net/examples/config/ and https://github.com/mermaid-js/mermaid/tree/develop/packages/language-service-codemirror.
